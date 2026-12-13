@@ -138,6 +138,12 @@ function makeComponents(tag?: string | null): PortableTextComponents {
     },
   },
 
+  // Unknown block types: visible hint while developing, nothing for visitors
+  unknownType: ({ value }) =>
+    process.env.NODE_ENV === 'development'
+      ? <pre className="text-xs text-rose-600">Unknown block: {(value as { _type?: string })?._type}</pre>
+      : null,
+
   // ── Custom types ───────────────────────────────────────────────────────────
   types: {
     // ── Inline image ──────────────────────────────────────────────────────────
@@ -345,6 +351,46 @@ function makeComponents(tag?: string | null): PortableTextComponents {
       if (!value?.url) return null
       const lang = (value._language as 'ar' | 'en') ?? 'ar'
       return <YouTubeLite url={value.url} title={value.title} locale={lang} />
+    },
+
+    // ── Pros & Cons ───────────────────────────────────────────────────────────
+    prosConsBlock: ({ value }) => {
+      const pros: string[] = (value?.pros ?? []).filter(Boolean)
+      const cons: string[] = (value?.cons ?? []).filter(Boolean)
+      if (!pros.length && !cons.length) return null
+      const isAr = (value?._language ?? 'ar') === 'ar'
+      return (
+        <div className="my-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          {pros.length > 0 && (
+            <div className="bg-emerald-50 border border-emerald-200/60 rounded-xl p-4">
+              <div className="text-emerald-800 font-bold text-sm mb-2 flex items-center gap-1.5">
+                <span aria-hidden="true">✓</span><span>{isAr ? 'المميزات' : 'Pros'}</span>
+              </div>
+              <ul className="space-y-1.5 text-sm text-text-primary/90">
+                {pros.map((p, i) => (
+                  <li key={i} className="flex items-start gap-1.5">
+                    <span className="text-emerald-600 font-bold shrink-0" aria-hidden="true">✓</span><span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {cons.length > 0 && (
+            <div className="bg-rose-50 border border-rose-200/60 rounded-xl p-4">
+              <div className="text-rose-800 font-bold text-sm mb-2 flex items-center gap-1.5">
+                <span aria-hidden="true">✕</span><span>{isAr ? 'العيوب' : 'Cons'}</span>
+              </div>
+              <ul className="space-y-1.5 text-sm text-text-primary/90">
+                {cons.map((c, i) => (
+                  <li key={i} className="flex items-start gap-1.5">
+                    <span className="text-rose-600 font-bold shrink-0" aria-hidden="true">✕</span><span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )
     },
 
     // ── Callout Block ─────────────────────────────────────────────────────────
