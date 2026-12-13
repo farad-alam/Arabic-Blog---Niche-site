@@ -2,6 +2,7 @@ import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { cloudinaryAssetSourcePlugin, cloudinarySchemaPlugin } from 'sanity-plugin-cloudinary'
 import { schemaTypes } from './sanity/schemas'
+import { openPreviewAction } from './sanity/studio/openPreviewAction'
 
 export default defineConfig({
   basePath: '/studio',
@@ -69,5 +70,9 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+  },
+  document: {
+    actions: (prev, { schemaType }) =>
+      schemaType === 'post' ? [...prev, openPreviewAction] : prev,
   },
 })
