@@ -15,3 +15,11 @@ export const writeClient = createClient({
   useCdn: false,
   token: process.env.SANITY_API_TOKEN,
 })
+
+// Draft preview — server only. Needs a Viewer ("read") token so it can see
+// unpublished drafts. Used only when Next.js draftMode is enabled.
+export const previewClient = client.withConfig({
+  token: process.env.SANITY_API_READ_TOKEN,
+  perspective: 'drafts', // = the older 'previewDrafts': drafts override published
+  useCdn: false,
+})

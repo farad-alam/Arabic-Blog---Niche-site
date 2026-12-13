@@ -4,6 +4,7 @@ import { urlFor, getSanityImageSize } from './image'
 import { getSiteSettings, type SanityBlock } from './queries'
 import { resolveAffiliateUrl, addAffiliateTag, isAmazonAffiliateTarget } from '@/lib/affiliates'
 import { ProductComparisonTable } from '@/components/blog/ProductComparisonTable'
+import YouTubeLite from '@/components/blog/YouTubeLite'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Anchor ID generator for headings (used by Table of Contents)
@@ -265,9 +266,12 @@ function makeComponents(tag?: string | null): PortableTextComponents {
       const lang = (value._language as 'ar' | 'en') ?? 'ar'
       return (
         <div className="my-8 md:my-10">
-          <h3 className="font-arabic-heading font-bold text-text-primary text-[19px] sm:text-xl mb-4 md:mb-6 text-start">
+          <h2
+            id="faq"
+            className="font-arabic-heading font-bold text-text-primary mb-4 md:mb-6 leading-snug scroll-mt-24 text-[22px] sm:text-2xl md:text-3xl text-start text-balance ps-3 border-s-4 border-brand-primary/70"
+          >
             {lang === 'ar' ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'}
-          </h3>
+          </h2>
           <div className="space-y-3">
             {value.items.map((item: { question: string; answer: string }, i: number) => (
               <details key={i} className="bg-surface-card border border-surface-border rounded-xl group open:shadow-card open:border-brand-primary/30">
@@ -291,6 +295,56 @@ function makeComponents(tag?: string | null): PortableTextComponents {
           </div>
         </div>
       )
+    },
+
+    // ── Plain data table ──────────────────────────────────────────────────────
+    tableBlock: ({ value }) => {
+      const rows: { _key?: string; cells?: string[] }[] = value?.rows ?? []
+      if (!rows.length) return null
+      const hasHeader = value.firstRowHeader !== false
+      const head = hasHeader ? rows[0] : undefined
+      const body = hasHeader ? rows.slice(1) : rows
+      const cellCls = 'px-3 py-2.5 sm:px-4 text-start align-top border-b border-surface-border'
+      return (
+        <div className="my-7 md:my-8 overflow-x-auto rounded-xl border border-surface-border bg-surface-card" tabIndex={0}>
+          <table className="w-full min-w-[480px] border-collapse text-[15px] leading-[1.7] rtl:leading-[1.9] text-text-primary/90">
+            {value.caption && (
+              <caption className="px-4 py-3 text-start font-arabic-heading font-bold text-text-primary text-base border-b border-surface-border">
+                {value.caption}
+              </caption>
+            )}
+            {head && (
+              <thead className="bg-brand-primary/10">
+                <tr>
+                  {(head.cells ?? []).map((c, i) => (
+                    <th key={i} scope="col" className={`${cellCls} font-semibold text-text-primary`}>
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {body.map((r, ri) => (
+                <tr key={r._key ?? ri} className="even:bg-surface-base/60">
+                  {(r.cells ?? []).map((c, ci) => (
+                    <td key={ci} className={cellCls}>
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    },
+
+    // ── YouTube (lite embed) ──────────────────────────────────────────────────
+    youtubeEmbed: ({ value }) => {
+      if (!value?.url) return null
+      const lang = (value._language as 'ar' | 'en') ?? 'ar'
+      return <YouTubeLite url={value.url} title={value.title} locale={lang} />
     },
 
     // ── Callout Block ─────────────────────────────────────────────────────────

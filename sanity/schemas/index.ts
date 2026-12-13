@@ -10,6 +10,8 @@ import { amazonProductCardSchema } from './blocks/amazonProductCard'
 import { prosConsBlockSchema } from './blocks/prosConsBlock'
 import { faqBlockSchema } from './blocks/faqBlock'
 import { calloutBlockSchema } from './blocks/calloutBlock'
+import { tableBlockSchema, tableRowSchema } from './blocks/tableBlock'
+import { youtubeEmbedSchema } from './blocks/youtubeEmbed'
 
 export const schemaTypes = [
   // Documents
@@ -26,4 +28,7 @@ export const schemaTypes = [
   prosConsBlockSchema,
   faqBlockSchema,
   calloutBlockSchema,
+  tableRowSchema,
+  tableBlockSchema,
+  youtubeEmbedSchema,
 ]

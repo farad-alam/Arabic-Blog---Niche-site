@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { client } from './client'
+import { client, previewClient } from './client'
 import type { Locale } from '@/lib/i18n'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -220,8 +220,10 @@ export async function getAllPostsForSitemap(): Promise<
 }
 
 /** Get a single post by slug — wrapped with React cache to dedupe calls */
-export const getPost = cache(async (slug: string, locale: Locale): Promise<SanityPost | null> => {
-  return client.fetch(
+export const getPost = cache(async (slug: string, locale: Locale, preview = false): Promise<SanityPost | null> => {
+  // Draft preview: read drafts with the token client, never cached
+  const sanity = preview ? previewClient : client
+  return sanity.fetch(
     `*[_type == "post" && slug.current == $slug && language == $locale][0] {
       _id,
       language,
@@ -241,6 +243,7 @@ export const getPost = cache(async (slug: string, locale: Locale): Promise<Sanit
         _type == "productComparisonTable" => { ..., "_language": ^.language },
         _type == "prosConsBlock" => { ..., "_language": ^.language },
         _type == "faqBlock" => { ..., "_language": ^.language },
+        _type == "youtubeEmbed" => { ..., "_language": ^.language },
       },
       seoTitle,
       seoDescription,
@@ -260,7 +263,7 @@ export const getPost = cache(async (slug: string, locale: Locale): Promise<Sanit
     }`,
     { slug, locale },
     // Per-post tag: editing one article clears only that article, not all of them.
-    { next: { tags: [`post-${slug}`] } }
+    preview ? { cache: 'no-store' } : { next: { tags: [`post-${slug}`] } }
   )
 })
 

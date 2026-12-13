@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { draftMode } from 'next/headers'
 import Image from 'next/image'
 import Link from 'next/link'
 import { type Locale, locales, formatDate, t } from '@/lib/i18n'
@@ -37,8 +38,9 @@ export async function generateMetadata({
   const { locale, slug } = await params
   if (!locales.includes(locale as Locale)) return {}
   
+  const { isEnabled: isDraft } = await draftMode()
   const [post, settings] = await Promise.all([
-    getPost(slug, locale as Locale),
+    getPost(slug, locale as Locale, isDraft),
     getSiteSettings(),
   ])
   if (!post) return {}
@@ -68,7 +70,11 @@ export async function generateMetadata({
   return {
     title: { absolute: documentTitle },
     description,
-    ...(post.noIndex ? { robots: { index: false, follow: true } } : {}),
+    ...(isDraft
+      ? { robots: { index: false, follow: false } }
+      : post.noIndex
+        ? { robots: { index: false, follow: true } }
+        : {}),
     openGraph: {
       title,
       description,
@@ -140,7 +146,8 @@ export default async function PostPage({
   if (!locales.includes(locale as Locale)) notFound()
 
   const l = locale as Locale
-  const post = await getPost(slug, l)
+  const { isEnabled: isDraft } = await draftMode()
+  const post = await getPost(slug, l, isDraft)
   if (!post) notFound()
 
   const isAr = l === 'ar'
@@ -217,6 +224,14 @@ export default async function PostPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqItems)) }}
         />
+      )}
+      {isDraft && (
+        <div className="sticky top-0 z-50 bg-amber-400 text-black text-sm font-semibold text-center py-2 px-4" dir="ltr">
+          Draft preview — not public.{' '}
+          <a href={`/api/draft-mode/disable?redirect=/${l}/${slug}`} className="underline">
+            Exit preview
+          </a>
+        </div>
       )}
       <ReadingProgress targetId="article-content" />
       <main className="min-h-screen bg-surface-base pt-4 md:pt-8 pb-16 md:pb-24">

@@ -188,6 +188,8 @@ export const postSchema = defineType({
         { type: 'prosConsBlock' },
         { type: 'faqBlock' },
         { type: 'calloutBlock' },
+        { type: 'tableBlock' },
+        { type: 'youtubeEmbed' },
       ],
     }),
     defineField({

@@ -18,15 +18,29 @@ function slugify(text: string): string {
     .toLowerCase()
 }
 
-function extractHeadings(body: SanityBlock[]): TocItem[] {
-  return body
-    .filter((b) => b._type === 'block' && (b.style === 'h2' || b.style === 'h3'))
-    .map((b) => {
-      const children = (b.children as { text?: string }[] | undefined) ?? []
-      const text = children.map((c) => c?.text ?? '').join('')
-      return { id: slugify(text), text, level: b.style as 'h2' | 'h3' }
-    })
-    .filter((item) => item.text.length > 0 && item.id.length > 0)
+function extractHeadings(body: SanityBlock[], locale: 'ar' | 'en'): TocItem[] {
+  const items: TocItem[] = []
+  let faqAdded = false
+  for (const b of body) {
+    if (b._type === 'faqBlock') {
+      // The FAQ renderer outputs <h2 id="faq"> (see sanity/portableText.tsx)
+      if (!faqAdded && Array.isArray(b.items) && b.items.length > 0) {
+        faqAdded = true
+        items.push({
+          id: 'faq',
+          text: locale === 'ar' ? 'الأسئلة الشائعة' : 'Frequently Asked Questions',
+          level: 'h2',
+        })
+      }
+      continue
+    }
+    if (b._type !== 'block' || (b.style !== 'h2' && b.style !== 'h3')) continue
+    const children = (b.children as { text?: string }[] | undefined) ?? []
+    const text = children.map((c) => c?.text ?? '').join('')
+    const id = slugify(text)
+    if (text.length > 0 && id.length > 0) items.push({ id, text, level: b.style as 'h2' | 'h3' })
+  }
+  return items
 }
 
 interface TableOfContentsProps {
@@ -59,7 +73,7 @@ function useActiveHeading(items: TocItem[]) {
 }
 
 export default function TableOfContents({ body, variant = 'desktop', locale = 'en' }: TableOfContentsProps) {
-  const items = useMemo(() => extractHeadings(body ?? []), [body])
+  const items = useMemo(() => extractHeadings(body ?? [], locale), [body, locale])
   const [activeId, setActiveId] = useActiveHeading(items)
   const label = locale === 'ar' ? 'محتويات المقال' : 'On this page'
 
