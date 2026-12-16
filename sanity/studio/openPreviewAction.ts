@@ -25,7 +25,8 @@ export const openPreviewAction: DocumentActionComponent = (props) => {
       const tab = window.open('about:blank', '_blank')
       try {
         const { secret } = await createPreviewSecret(
-          client,
+          // Two copies of @sanity/client types can be installed side by side; the object is the same.
+          client as unknown as Parameters<typeof createPreviewSecret>[0],
           'open-preview-action',
           `${window.location.origin}/studio`,
         )

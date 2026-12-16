@@ -4,16 +4,29 @@ import type { Metadata } from 'next'
 import { type Locale, locales, t } from '@/lib/i18n'
 import { getSiteName } from '@/lib/site'
 import { getSiteSettings, getStaticPage } from '@/sanity/queries'
+import { defaultStaticPage, type InfoPageKey } from '@/lib/page-defaults'
 
-/** Keys of the four CMS-driven info pages. */
-export type InfoPageKey = 'about' | 'privacy' | 'terms' | 'disclosure'
+export type { InfoPageKey }
+
+/** The page from Sanity if the owner created it, otherwise the built-in default (lib/page-defaults.ts). */
+async function loadPage(key: InfoPageKey) {
+  const [settings, page] = await Promise.all([getSiteSettings(), getStaticPage(key)])
+  return (
+    page ??
+    defaultStaticPage(key, {
+      nameAr: getSiteName(settings, 'ar'),
+      nameEn: getSiteName(settings, 'en'),
+      email: settings?.contactEmail?.trim() || undefined,
+    })
+  )
+}
 
 /** generateMetadata helper for the info pages */
 export async function infoMetadata(key: InfoPageKey, localeParam: string): Promise<Metadata> {
   if (!locales.includes(localeParam as Locale)) return {}
   const locale = localeParam as Locale
-  const [settings, page] = await Promise.all([getSiteSettings(), getStaticPage(key)])
-  const title = page ? (locale === 'ar' ? page.titleAr : page.titleEn) : getSiteName(settings, locale)
+  const page = await loadPage(key)
+  const title = locale === 'ar' ? page.titleAr : page.titleEn
   const description =
     (locale === 'ar' ? page?.descriptionAr : page?.descriptionEn) ?? ''
   return {
@@ -36,25 +49,7 @@ export default async function InfoPage({
 }) {
   if (!locales.includes(localeParam as Locale)) notFound()
   const locale = localeParam as Locale
-  const page = await getStaticPage(pageKey)
-
-  // Page not configured in the CMS yet — friendly placeholder, not a 404.
-  if (!page) {
-    return (
-      <main className="min-h-screen bg-surface-base flex items-center justify-center px-4">
-        <div className="text-center max-w-md">
-          <h1 className="font-arabic-heading font-bold text-2xl text-text-primary mb-3">
-            {locale === 'ar' ? 'قيد الإعداد' : 'Coming soon'}
-          </h1>
-          <p className="text-text-muted text-sm leading-relaxed">
-            {locale === 'ar'
-              ? 'هذه الصفحة لم تتم إضافتها بعد. يمكنك إنشاؤها من لوحة التحكم: Sanity ← الصفحات الثابتة.'
-              : 'This page has not been set up yet. Create it in Sanity → Static Pages.'}
-          </p>
-        </div>
-      </main>
-    )
-  }
+  const page = await loadPage(pageKey)
 
   const title = locale === 'ar' ? page.titleAr : page.titleEn
   const intro = locale === 'ar' ? page.introAr : page.introEn

@@ -2,17 +2,21 @@ import { NextResponse } from 'next/server'
 import { getAllPostsForSitemap } from '@/sanity/queries'
 import { BASE_URL } from '@/lib/config'
 
+// Built once, then served from the cache until the Sanity webhook clears the tag.
+export const dynamic = 'force-static'
+export const revalidate = false
+
 export async function GET() {
   const posts = await getAllPostsForSitemap()
   const arPosts = posts.filter((p) => p.language === 'ar')
 
   const xmlEntries = arPosts.map((post) => {
-    const loc = `${BASE_URL}/ar/${post.slug}`
+    const loc = `${BASE_URL}/ar/${encodeURIComponent(post.slug)}`
     const lastmod = (post.updatedAt || post.publishedAt || new Date().toISOString()).split('T')[0]
 
     let alternateTag = ''
     if (post.translationSlug) {
-      alternateTag = `\n    <xhtml:link rel="alternate" hreflang="ar" href="${loc}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/en/${post.translationSlug}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>`
+      alternateTag = `\n    <xhtml:link rel="alternate" hreflang="ar" href="${loc}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/en/${encodeURIComponent(post.translationSlug)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>`
     }
 
     return `  <url>

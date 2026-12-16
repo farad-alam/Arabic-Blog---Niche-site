@@ -2,8 +2,8 @@ import type { Config } from 'tailwindcss'
 
 /**
  * Brand & surface colors are driven by CSS variables in styles/globals.css.
- * To re-skin a new niche site, edit the :root block in globals.css — no
- * changes needed here. The rgb(var(--x) / <alpha-value>) pattern lets
+ * Each site sets them in Sanity → Site Settings → Theme (lib/theme.ts writes
+ * them into <head>); the :root block in globals.css is only the fallback. The rgb(var(--x) / <alpha-value>) pattern lets
  * Tailwind opacity modifiers (e.g. bg-brand-primary/10) keep working.
  */
 const config: Config = {
@@ -59,19 +59,22 @@ const config: Config = {
         },
       },
       borderRadius: {
-        sm:   '3px',
-        md:   '8px',
-        lg:   '16px',
-        xl:   '24px',
-        full: '9999px',
+        // Values come from the theme (Site Settings → Theme → Corner style); see lib/theme.ts
+        sm:    'var(--r-sm, 3px)',
+        md:    'var(--r-md, 8px)',
+        lg:    'var(--r-lg, 16px)',
+        xl:    'var(--r-xl, 24px)',
+        '2xl': 'var(--r-2xl, 16px)',
+        '3xl': 'var(--r-3xl, 24px)',
+        full:  '9999px',
       },
       fontFamily: {
         // Arabic
-        'arabic-heading': ['var(--font-arabic-heading)', 'Cairo', 'sans-serif'],
-        'arabic-body':    ['var(--font-arabic-body)', 'Tajawal', 'sans-serif'],
+        'arabic-heading': ['var(--font-arabic-heading)', 'sans-serif'],
+        'arabic-body':    ['var(--font-arabic-body)', 'sans-serif'],
         // English / Latin
-        heading: ['var(--font-latin)', 'Outfit', 'sans-serif'],
-        body:    ['var(--font-latin)', 'Outfit', 'sans-serif'],
+        heading: ['var(--font-latin)', 'sans-serif'],
+        body:    ['var(--font-latin)', 'sans-serif'],
       },
       boxShadow: {
         'sm-light':  '0 1px 4px rgba(28,25,23,0.06)',

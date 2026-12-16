@@ -7,29 +7,14 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react'],
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      { protocol: 'https', hostname: 'cdn.sanity.io' },
-      { protocol: 'https', hostname: 'res.cloudinary.com' },
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      { protocol: 'https', hostname: 'images.pexels.com' },
-      { protocol: 'https', hostname: 'cdn.pixabay.com' },
-      { protocol: 'https', hostname: 'i.ytimg.com' },
-      { protocol: 'https', hostname: 'm.media-amazon.com' },
-      { protocol: 'https', hostname: 'images-na.ssl-images-amazon.com' },
-      // Add more domains as needed for bulk publishing image sources
-    ],
+    // Images are resized by Sanity's / Cloudinary's own CDN (see lib/image-loader.ts),
+    // so the Next.js optimizer is skipped. That keeps the Worker small, costs no CPU
+    // and needs no Cloudflare Images plan.
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
   },
-  async redirects() {
-    return [
-      // Root → Arabic homepage (Arabic-first for Saudi Arabia)
-      {
-        source: '/',
-        destination: '/ar',
-        permanent: true,
-      },
-    ]
-  },
+  // "/" → "/ar" is answered by the gatekeeper in the Worker (lib/gatekeeper.ts) before
+  // Next.js starts; app/page.tsx does the same for local `next dev`.
 }
 
 export default nextConfig

@@ -1,17 +1,11 @@
 # Scripts
 
-## seed-cms.ts (one-time migration)
+## No seed script
 
-Migrates the previously-hardcoded homepage FAQ, Top Picks, static pages
-(About/Privacy/Terms/Disclosure), and Site Settings section copy into Sanity.
-Safe to re-run: documents matched by `key` are updated in place.
-
-```bash
-npx tsx scripts/seed-cms.ts
-```
-
-Requires `SANITY_WRITE_TOKEN` in `.env`. Run once per site during initial setup,
-or after resetting a clone's CMS content.
+A new site needs no seeding. About, Privacy, Terms and Affiliate Disclosure pages are
+built in (`lib/page-defaults.ts`) and use the site's name and contact email from Site
+Settings. Create a page with the same key in Sanity → Static Pages to replace one.
+Homepage FAQ and Top Picks stay hidden until you add items in Studio.
 
 ---
 

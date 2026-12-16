@@ -12,6 +12,10 @@ import { getAllPostsForSitemap } from '@/sanity/queries'
  * 2. /sitemap/articles-ar.xml  - All Arabic reviews & guides
  * 3. /sitemap/articles-en.xml  - All English reviews & guides
  */
+// Built once, then served from the cache until the Sanity webhook clears the tag.
+export const dynamic = 'force-static'
+export const revalidate = false
+
 export async function GET() {
   const posts = await getAllPostsForSitemap()
   const newest = (lang?: 'ar' | 'en') =>

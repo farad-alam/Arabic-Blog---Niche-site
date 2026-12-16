@@ -7,17 +7,17 @@ export default function TrustStrip({
   testingLine,
 }: {
   locale: Locale
-  /** Niche-specific testing line — from Site Settings → trustLineAr/En */
+  /** How THIS site evaluates products, from Site Settings → trustLineAr/En. The default makes no testing claim. */
   testingLine?: string
 }) {
   const isAr = locale === 'ar'
   const items = [
     {
       icon: FlaskConical,
-      title: isAr ? 'مراجعات بعد التجربة' : 'Hands-on testing',
+      title: isAr ? 'بحث دقيق' : 'Careful research',
       text:
         testingLine ||
-        (isAr ? 'نقيّم المنتجات بالاستخدام الفعلي والاختبار الميداني.' : 'We judge products by real hands-on testing.'),
+        (isAr ? 'نقارن المواصفات وآراء المشترين قبل أن نرشّح أي منتج.' : 'We compare specs and buyer feedback before recommending anything.'),
     },
     {
       icon: ShieldCheck,
