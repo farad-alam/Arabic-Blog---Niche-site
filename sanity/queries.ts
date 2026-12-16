@@ -1,6 +1,8 @@
 import { cache } from 'react'
 import { client, previewClient } from './client'
 import type { Locale } from '@/lib/i18n'
+import { postTag } from '@/lib/cache-tags'
+import type { ThemeSettings } from '@/lib/theme'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -154,7 +156,7 @@ export async function getPostsByLocale(locale: Locale, limit = 50): Promise<Sani
       ${POST_CARD_FRAGMENT}
     }`,
     { locale, limit },
-    { next: { tags: ['posts'] } }
+    { next: { revalidate: false, tags: ['posts'] } }
   )
 }
 
@@ -174,7 +176,7 @@ export async function getPostsPage(
       "total": count(*[_type == "post" && language == $locale && noIndex != true])
     }`,
     { locale, start, end },
-    { next: { tags: ['posts'] } }
+    { next: { revalidate: false, tags: ['posts'] } }
   )
 }
 
@@ -188,7 +190,7 @@ export async function getRecentPostSlugs(locale: Locale, limit = 100): Promise<s
   const results = await client.fetch<{ slug: { current: string } }[]>(
     `*[_type == "post" && language == $locale && noIndex != true] | order(publishedAt desc) [0...$limit]{ slug }`,
     { locale, limit },
-    { next: { tags: ['posts'] } }
+    { next: { revalidate: false, tags: ['posts'] } }
   )
   return results.map((r) => r.slug.current)
 }
@@ -215,7 +217,7 @@ export async function getAllPostsForSitemap(): Promise<
       )
     }`,
     {},
-    { next: { tags: ['posts'] } }
+    { next: { revalidate: false, tags: ['posts'] } }
   )
 }
 
@@ -263,7 +265,7 @@ export const getPost = cache(async (slug: string, locale: Locale, preview = fals
     }`,
     { slug, locale },
     // Per-post tag: editing one article clears only that article, not all of them.
-    preview ? { cache: 'no-store' } : { next: { tags: [`post-${slug}`] } }
+    preview ? { cache: 'no-store' } : { next: { revalidate: false, tags: [postTag(slug)] } }
   )
 })
 
@@ -286,7 +288,7 @@ export async function getTopLevelCategories(): Promise<SanityCategory[]> {
       order
     }`,
     {},
-    { next: { tags: ['categories'] } }
+    { next: { revalidate: false, tags: ['categories'] } }
   )
 }
 
@@ -308,7 +310,7 @@ export const getCategoryBySlug = cache(
         "parent": parent->{ titleAr, titleEn, slugAr, slugEn }
       }`,
       { slug },
-      { next: { tags: ['categories'] } }
+      { next: { revalidate: false, tags: ['categories'] } }
     )
   }
 )
@@ -325,7 +327,7 @@ export async function getPostsByCategory(
       ${POST_CARD_FRAGMENT}
     }`,
     { locale, categoryId, limit },
-    { next: { tags: [`category-${categoryId}`] } }
+    { next: { revalidate: false, tags: [`category-${categoryId}`] } }
   )
 }
 
@@ -338,7 +340,7 @@ export async function getAllCategorySlugs(): Promise<
   >(
     `*[_type == "category"]{ slugAr, slugEn }`,
     {},
-    { next: { tags: ['categories'] } }
+    { next: { revalidate: false, tags: ['categories'] } }
   )
   return results.map((r) => ({ slugAr: r.slugAr.current, slugEn: r.slugEn.current }))
 }
@@ -350,7 +352,7 @@ export async function getIndexableCategorySlugs(): Promise<{ slugAr: string; slu
   >(
     `*[_type == "category" && indexable == true]{ slugAr, slugEn }`,
     {},
-    { next: { tags: ['categories'] } }
+    { next: { revalidate: false, tags: ['categories'] } }
   )
   return results.map((r) => ({ slugAr: r.slugAr.current, slugEn: r.slugEn.current }))
 }
@@ -371,7 +373,7 @@ export async function getCategoriesWithCounts(locale: Locale): Promise<SanityCat
       "postCount": count(*[_type == "post" && language == $locale && noIndex != true && category._ref == ^._id])
     }`,
     { locale },
-    { next: { tags: ['categories', 'posts'] } }
+    { next: { revalidate: false, tags: ['categories', 'posts'] } }
   )
 }
 
@@ -402,7 +404,7 @@ export async function getHomepageCategoriesWithPosts(
       }
     }`,
     { locale, postsPerCategory },
-    { next: { tags: ['categories', 'posts'] } }
+    { next: { revalidate: false, tags: ['categories', 'posts'] } }
   )
 }
 
@@ -430,7 +432,7 @@ export async function getSearchIndex(): Promise<SearchIndexEntry[]> {
       mainImage { asset, externalUrl, alt }
     }`,
     {},
-    { next: { tags: ['posts'] } }
+    { next: { revalidate: false, tags: ['posts'] } }
   )
 }
 
@@ -448,7 +450,7 @@ export async function getAllAuthorSlugs(): Promise<string[]> {
   const results = await client.fetch<{ slug: { current: string } }[]>(
     `*[_type == "author"]{ slug }`,
     {},
-    { next: { tags: ['authors'] } }
+    { next: { revalidate: false, tags: ['authors'] } }
   )
   return results.map((r) => r.slug.current)
 }
@@ -480,7 +482,7 @@ export const getAuthor = cache(
         }
       }`,
       { slug, locale },
-      { next: { tags: ['authors'] } }
+      { next: { revalidate: false, tags: ['authors'] } }
     )
   }
 )
@@ -509,6 +511,15 @@ export type SanitySiteSettings = {
   clarityId?: string
   hotjarId?: string
   adsenseClient?: string
+  /** AdSense ad unit IDs (optional; without them only Auto ads can show) */
+  adSlotInArticle?: string
+  adSlotSidebar?: string
+  /** Extra lines for /ads.txt (other ad networks) */
+  extraAdsTxt?: string
+  /** Bing IndexNow key */
+  indexNowKey?: string
+  /** Colours, fonts and corner style */
+  theme?: ThemeSettings
   // Amazon Associates tag (Site Settings → Analytics & Tools)
   amazonTag?: string
   // Social
@@ -599,6 +610,11 @@ export const getSiteSettings = cache(
         clarityId,
         hotjarId,
         adsenseClient,
+        adSlotInArticle,
+        adSlotSidebar,
+        extraAdsTxt,
+        indexNowKey,
+        theme,
         amazonTag,
         twitter,
         facebook,
@@ -640,7 +656,7 @@ export const getSiteSettings = cache(
         addressEn
       }`,
       {},
-      { next: { tags: ['siteSettings'] } }
+      { next: { revalidate: false, tags: ['siteSettings'] } }
     )
   }
 )
@@ -670,7 +686,7 @@ export async function getFaqItems(locale: Locale): Promise<{ q: string; a: strin
       order
     }`,
     {},
-    { next: { tags: ['faqItems'] } }
+    { next: { revalidate: false, tags: ['faqItems'] } }
   )
   return items
     .map((item) => ({
@@ -721,7 +737,7 @@ export async function getFeaturedPicks(): Promise<SanityFeaturedPick[]> {
       "postRefEn": postRefEn-> { slug }
     }`,
     {},
-    { next: { tags: ['featuredPicks'] } }
+    { next: { revalidate: false, tags: ['featuredPicks'] } }
   )
 }
 
@@ -769,7 +785,7 @@ export const getStaticPage = cache(
         }
       }`,
       { key },
-      { next: { tags: ['staticPages'] } }
+      { next: { revalidate: false, tags: ['staticPages'] } }
     )
   }
 )

@@ -1,5 +1,6 @@
 import { getSiteSettings } from '@/sanity/queries'
 import type { Locale } from '@/lib/i18n'
+import AdUnit from './AdUnit'
 
 interface AdSlotProps {
   locale: Locale
@@ -29,7 +30,7 @@ const HEIGHTS: Record<NonNullable<AdSlotProps['size']>, string> = {
  *   (useful for auto ads while you haven't created named units yet).
  * - AdSense configured, slotId provided → renders the real <ins> tag.
  *
- * No env vars needed. Set adsenseClient in Sanity → Site Settings → Analytics.
+ * No env vars needed. Set the Publisher ID and the ad unit IDs in Sanity → Site Settings → Analytics & Tools.
  * The webhook busts the cache; next visitor gets live ads. Zero redeploy.
  */
 export default async function AdSlot({ locale, size = 'rectangle', className = '', slotId }: AdSlotProps) {
@@ -51,14 +52,7 @@ export default async function AdSlot({ locale, size = 'rectangle', className = '
       </p>
       {slotId ? (
         // Named ad unit — renders the real AdSense <ins> tag
-        <ins
-          className={`adsbygoogle block ${HEIGHTS[size]}`}
-          style={{ display: 'block' }}
-          data-ad-client={adsenseClient}
-          data-ad-slot={slotId}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
+        <AdUnit client={adsenseClient} slot={slotId.trim()} className={HEIGHTS[size]} />
       ) : (
         // No slot ID yet — reserve the height so layout doesn't jump later
         <div className={`ad-slot ${HEIGHTS[size]}`} />

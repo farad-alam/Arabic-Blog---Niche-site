@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { normalizeSlug } from '@/lib/cache-tags'
 import { type Locale, locales } from '@/lib/i18n'
 import { getCategoryBySlug, getPostsByCategory, getAllCategorySlugs } from '@/sanity/queries'
 import { breadcrumbSchema, BASE_URL } from '@/lib/schema'
@@ -20,7 +21,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; categorySlug: string }>
 }): Promise<Metadata> {
-  const { locale, categorySlug } = await params
+  const { locale, categorySlug: rawSlug } = await params
+  const categorySlug = normalizeSlug(rawSlug)
   if (!locales.includes(locale as Locale)) return {}
   const category = await getCategoryBySlug(categorySlug, locale as Locale)
   if (!category) return {}
@@ -60,7 +62,8 @@ export default async function CategoryPage({
 }: {
   params: Promise<{ locale: string; categorySlug: string }>
 }) {
-  const { locale, categorySlug } = await params
+  const { locale, categorySlug: rawSlug } = await params
+  const categorySlug = normalizeSlug(rawSlug)
   if (!locales.includes(locale as Locale)) notFound()
 
   const l = locale as Locale

@@ -1,4 +1,6 @@
 import { defineField, defineType } from 'sanity'
+import { ARABIC_FONTS, LATIN_FONTS, DEFAULT_ARABIC_BODY, DEFAULT_ARABIC_HEADING, DEFAULT_LATIN } from '../../lib/fonts'
+import { DEFAULT_PRESET, THEME_PRESETS } from '../../lib/theme'
 
 export const siteSettingsSchema = defineType({
   name: 'siteSettings',
@@ -6,6 +8,7 @@ export const siteSettingsSchema = defineType({
   type: 'document',
   groups: [
     { name: 'identity',  title: '🏷️ Site Identity'     },
+    { name: 'theme',     title: '🎨 Theme'              },
     { name: 'homepage',  title: '🏠 Homepage & Footer'  },
     { name: 'contact',   title: '📬 Contact Details'    },
     { name: 'seo',       title: '🔍 SEO'                },
@@ -268,6 +271,82 @@ export const siteSettingsSchema = defineType({
       options: { hotspot: true },
     }),
 
+    // ── Theme (colours, fonts, corners) ───────────────────────────────────────
+    // Saved here, shown on the site a few seconds later. No rebuild, no code change.
+    defineField({
+      name: 'theme',
+      title: 'Theme',
+      type: 'object',
+      group: 'theme',
+      description: 'The look of this site. Every field is optional: empty fields use the default look.',
+      fields: [
+        defineField({
+          name: 'preset',
+          title: 'Colour preset',
+          type: 'string',
+          options: { list: Object.entries(THEME_PRESETS).map(([value, p]) => ({ value, title: p.label })) },
+          initialValue: DEFAULT_PRESET,
+        }),
+        defineField({
+          name: 'primary',
+          title: 'Your own brand colour (optional)',
+          type: 'string',
+          description: 'A hex colour such as #1a73e8. It replaces the preset colour. Very light colours are darkened a little so white text on buttons stays readable.',
+          validation: (r) => r.custom((v) => (!v || /^#[0-9a-fA-F]{6}$/.test(String(v).trim()) ? true : 'Use a 6-digit hex colour, for example #1a73e8')),
+        }),
+        defineField({
+          name: 'surface',
+          title: 'Background style',
+          type: 'string',
+          options: {
+            list: [
+              { value: 'warm', title: 'Warm cream' },
+              { value: 'cool', title: 'Cool grey-blue' },
+              { value: 'white', title: 'Pure white' },
+            ],
+          },
+          description: 'Empty = the style that belongs to the preset.',
+        }),
+        defineField({
+          name: 'arabicHeadingFont',
+          title: 'Arabic heading font',
+          type: 'string',
+          options: { list: ARABIC_FONTS.map((f) => ({ value: f.id, title: f.label })) },
+          initialValue: DEFAULT_ARABIC_HEADING,
+        }),
+        defineField({
+          name: 'arabicBodyFont',
+          title: 'Arabic body font',
+          type: 'string',
+          options: { list: ARABIC_FONTS.map((f) => ({ value: f.id, title: f.label })) },
+          initialValue: DEFAULT_ARABIC_BODY,
+        }),
+        defineField({
+          name: 'latinFont',
+          title: 'English font',
+          type: 'string',
+          options: { list: LATIN_FONTS.map((f) => ({ value: f.id, title: f.label })) },
+          initialValue: DEFAULT_LATIN,
+          description: 'Used on English pages and for English words and numbers inside Arabic text.',
+        }),
+        defineField({
+          name: 'radius',
+          title: 'Corner style',
+          type: 'string',
+          options: {
+            layout: 'radio',
+            direction: 'horizontal',
+            list: [
+              { value: 'sharp', title: 'Sharp' },
+              { value: 'soft', title: 'Soft' },
+              { value: 'round', title: 'Round' },
+            ],
+          },
+          initialValue: 'soft',
+        }),
+      ],
+    }),
+
     // ── Analytics & Verification ───────────────────────────────────────────────
     // All fields below are optional. Only fill in the ones you actually use.
     // When you save here, the site automatically updates via webhook — no redeploy needed.
@@ -318,6 +397,40 @@ export const siteSettingsSchema = defineType({
       group: 'analytics',
       description: 'Starts with "ca-pub-". Leave blank until your site is approved by AdSense. Once you save this, ads go live on the next visitor — no redeploy needed.',
       placeholder: 'ca-pub-XXXXXXXXXXXXXXXX',
+    }),
+    defineField({
+      name: 'adSlotInArticle',
+      title: 'AdSense: in-article ad unit ID (optional)',
+      type: 'string',
+      group: 'analytics',
+      description: 'Numeric slot ID from AdSense → Ads → By ad unit. Shown inside articles on phones and tablets. Leave empty to rely on Auto ads.',
+      validation: (Rule) => Rule.custom((v) => (!v || /^\d{6,20}$/.test(String(v).trim()) ? true : 'Digits only, for example 1234567890')),
+    }),
+    defineField({
+      name: 'adSlotSidebar',
+      title: 'AdSense: sidebar ad unit ID (optional)',
+      type: 'string',
+      group: 'analytics',
+      description: 'Shown beside articles on desktop.',
+      validation: (Rule) => Rule.custom((v) => (!v || /^\d{6,20}$/.test(String(v).trim()) ? true : 'Digits only, for example 1234567890')),
+    }),
+    defineField({
+      name: 'extraAdsTxt',
+      title: 'Extra ads.txt lines (optional)',
+      type: 'text',
+      rows: 3,
+      group: 'analytics',
+      description: 'The AdSense line is added to /ads.txt automatically from the Publisher ID above. Paste lines from other ad networks here, one per line.',
+    }),
+    defineField({
+      name: 'indexNowKey',
+      title: 'Bing IndexNow key',
+      type: 'string',
+      group: 'analytics',
+      description:
+        'Optional. Paste an IndexNow key (get one at bing.com/indexnow/getstarted, or use any 32 letters and digits). Once saved, the site tells Bing about every new or updated article within seconds. The key file is served at /indexnow-key.txt automatically, so there is nothing to upload. Leave empty to keep this off.',
+      validation: (Rule) =>
+        Rule.custom((v) => (!v || /^[a-zA-Z0-9-]{8,128}$/.test(String(v)) ? true : '8 to 128 letters, digits or hyphens, with no spaces.')),
     }),
     defineField({
       name: 'amazonTag',

@@ -15,6 +15,7 @@ import AuthorBox from '@/components/blog/AuthorBox'
 import ReadingProgress from '@/components/blog/ReadingProgress'
 import AdSlot from '@/components/ads/AdSlot'
 import type { Metadata } from 'next'
+import { normalizeSlug } from '@/lib/cache-tags'
 
 // Static HTML, cached until the Sanity webhook fires revalidateTag/revalidatePath.
 export const revalidate = false
@@ -35,7 +36,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>
 }): Promise<Metadata> {
-  const { locale, slug } = await params
+  const { locale, slug: rawSlug } = await params
+  // Arabic slugs can arrive percent-encoded: always work with the readable form
+  const slug = normalizeSlug(rawSlug)
   if (!locales.includes(locale as Locale)) return {}
   
   const { isEnabled: isDraft } = await draftMode()
@@ -142,7 +145,9 @@ export default async function PostPage({
 }: {
   params: Promise<{ locale: string; slug: string }>
 }) {
-  const { locale, slug } = await params
+  const { locale, slug: rawSlug } = await params
+  // Arabic slugs can arrive percent-encoded: always work with the readable form
+  const slug = normalizeSlug(rawSlug)
   if (!locales.includes(locale as Locale)) notFound()
 
   const l = locale as Locale
@@ -409,7 +414,7 @@ export default async function PostPage({
                       {bodyRest.length > 0 && (
                         <>
                           {/* In-content ad: phones/tablets only (desktop uses the sidebar slot) */}
-                          <AdSlot locale={l} size="rectangle" className="xl:hidden" />
+                          <AdSlot locale={l} size="rectangle" className="xl:hidden" slotId={settings?.adSlotInArticle} />
                           <PortableText value={bodyRest} />
                         </>
                       )}
@@ -422,7 +427,7 @@ export default async function PostPage({
                 </section>
 
                 {/* End-of-article ad: phones/tablets only */}
-                <AdSlot locale={l} size="rectangle" className="xl:hidden" />
+                <AdSlot locale={l} size="rectangle" className="xl:hidden" slotId={settings?.adSlotInArticle} />
 
                 {/* Footer: tags, share, author */}
                 <footer className="mt-8 md:mt-12">
@@ -456,7 +461,7 @@ export default async function PostPage({
               {/* RIGHT — Sidebar (desktop only; mobile gets in-content ads + the rail above) */}
               <aside aria-label={isAr ? 'الشريط الجانبي' : 'Article sidebar'} className="hidden xl:block xl:col-start-3 xl:row-start-1">
                 <div className="xl:sticky xl:top-28 space-y-6">
-                  <AdSlot locale={l} size="tall" className="!my-0" />
+                  <AdSlot locale={l} size="tall" className="!my-0" slotId={settings?.adSlotSidebar} />
                   <RelatedArticles posts={post.related} locale={l} variant="sidebar" />
                 </div>
               </aside>

@@ -2,6 +2,9 @@ import { getSearchIndex } from '@/sanity/queries'
 import { getImageUrl } from '@/sanity/image'
 
 // ISR: revalidated whenever the webhook fires revalidateTag('posts')
+
+// Built once, then served from the cache until the Sanity webhook clears the tag.
+export const dynamic = 'force-static'
 export const revalidate = false
 
 /** Compact search index consumed by the client-side search page. */

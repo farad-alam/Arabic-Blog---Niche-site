@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server'
 import { BASE_URL } from '@/lib/config'
 import { getAllPostsForSitemap, getIndexableCategorySlugs } from '@/sanity/queries'
 
+// Built once, then served from the cache until the Sanity webhook clears the tag.
+export const dynamic = 'force-static'
+export const revalidate = false
+
 export async function GET() {
   const [posts, indexableCategories] = await Promise.all([
     getAllPostsForSitemap(),
@@ -17,8 +21,8 @@ export async function GET() {
     { url: `${BASE_URL}/en/articles`, changefreq: 'daily', priority: '0.7', lastmod: feedLastmod },
     // Category pages the editor marked "indexable" in Studio (noindex ones are never listed)
     ...indexableCategories.flatMap((c) => [
-      { url: `${BASE_URL}/ar/category/${c.slugAr}`, changefreq: 'weekly', priority: '0.6', lastmod: feedLastmod },
-      { url: `${BASE_URL}/en/category/${c.slugEn}`, changefreq: 'weekly', priority: '0.5', lastmod: feedLastmod },
+      { url: `${BASE_URL}/ar/category/${encodeURIComponent(c.slugAr)}`, changefreq: 'weekly', priority: '0.6', lastmod: feedLastmod },
+      { url: `${BASE_URL}/en/category/${encodeURIComponent(c.slugEn)}`, changefreq: 'weekly', priority: '0.5', lastmod: feedLastmod },
     ]),
     { url: `${BASE_URL}/ar/about`, changefreq: 'monthly', priority: '0.4' },
     { url: `${BASE_URL}/en/about`, changefreq: 'monthly', priority: '0.4' },

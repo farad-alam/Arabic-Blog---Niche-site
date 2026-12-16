@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { type Locale, locales } from '@/lib/i18n'
 import { baseMetadata } from '@/lib/seo'
-import { fontArabicHeading, fontArabicBody, fontLatin } from '@/lib/fonts'
+import { preloadFont } from '@/lib/fonts'
+import { buildThemeCss, themeColor } from '@/lib/theme'
 import { getSiteName, getTwitterHandle } from '@/lib/site'
 import { getImageUrl } from '@/sanity/image'
 import { getSiteSettings } from '@/sanity/queries'
@@ -14,6 +15,11 @@ import '@/styles/globals.css'
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getSiteSettings()
+  return { themeColor: themeColor(settings?.theme), width: 'device-width', initialScale: 1 }
 }
 
 export async function generateMetadata({
@@ -109,9 +115,18 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`${fontArabicHeading.variable} ${fontArabicBody.variable} ${fontLatin.variable}`}
     >
       <head>
+        {/* Theme (colours, fonts, corners) from Site Settings → Theme. Written on the
+            server into the cached page: no colour flash and no client JavaScript. */}
+        <style id="site-theme" dangerouslySetInnerHTML={{ __html: buildThemeCss(settings?.theme) }} />
+        <link
+          rel="preload"
+          href={preloadFont(settings?.theme, isRtl ? 'ar' : 'en')}
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* ── Verification meta tags (from Sanity) ─────────────────────── */}
         {settings?.gscVerification && (
           <meta name="google-site-verification" content={settings.gscVerification} />
