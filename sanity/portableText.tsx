@@ -188,68 +188,56 @@ function makeComponents(tag?: string | null): PortableTextComponents {
 
       const hasImg = Boolean(value.imageUrl)
 
+      // Stacked, centred card: large product image on top, then badge, name and the button.
       return (
         <div className="my-7 md:my-8 bg-surface-card rounded-xl border border-surface-border overflow-hidden max-w-full shadow-card">
-          <div className={`grid ${hasImg ? 'grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
-            {/* Image */}
-            {hasImg && (
-              <div className="relative bg-white flex items-center justify-center p-2.5 sm:p-4 border-e border-surface-border sm:row-span-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={value.imageUrl}
-                  alt={value.name}
-                  className="w-full h-auto max-h-28 sm:max-h-56 object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
+          {hasImg && (
+            <div className="bg-white flex items-center justify-center p-4 sm:p-6 border-b border-surface-border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={value.imageUrl}
+                alt={value.name}
+                className="w-auto max-w-full h-56 sm:h-72 object-contain mx-auto"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )}
+          <div className="p-4 sm:p-6 flex flex-col items-center text-center gap-2.5 sm:gap-3 min-w-0">
+            {value.badge && (
+              <span className="inline-block bg-amber-100 border border-amber-300 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full max-w-full truncate">
+                {value.badge}
+              </span>
+            )}
+            <h4 className="font-arabic-heading font-bold text-text-primary text-base sm:text-lg leading-snug break-words">
+              {value.name}
+            </h4>
+            {value.rating && (
+              <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm">
+                <StarRating rating={value.rating} />
+                {value.reviewCount && (
+                  <span className="text-text-muted text-xs">({value.reviewCount.toLocaleString()})</span>
+                )}
               </div>
             )}
-            {/* Details */}
-            <div className="p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-3 min-w-0">
-              {value.badge && (
-                <span className="inline-block bg-amber-100 border border-amber-300 text-amber-800 text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 sm:py-1 rounded-full w-fit max-w-full truncate">
-                  {value.badge}
-                </span>
-              )}
-              <h4 className="font-arabic-heading font-bold text-text-primary text-[15px] sm:text-lg leading-snug break-words line-clamp-3 sm:line-clamp-none">
-                {value.name}
-              </h4>
-              {value.rating && (
-                <div className="flex items-center gap-1.5 flex-wrap text-sm">
-                  <StarRating rating={value.rating} />
-                  {value.reviewCount && (
-                    <span className="text-text-muted text-xs">({value.reviewCount.toLocaleString()})</span>
-                  )}
-                </div>
-              )}
-              {value.price && (
-                <p className="text-text-primary font-bold text-lg sm:text-xl">
-                  {value.price} <span className="text-text-muted text-sm font-normal">{lang === 'ar' ? 'ر.س' : 'SAR'}</span>
-                </p>
-              )}
-            </div>
-            {/* CTA — full width under the image + details on phones, inline on sm+ */}
+            {value.price && (
+              <p className="text-text-primary font-bold text-lg sm:text-xl">
+                {value.price} <span className="text-text-muted text-sm font-normal">{lang === 'ar' ? 'ر.س' : 'SAR'}</span>
+              </p>
+            )}
             {affiliateUrl && (
-              <div className={`${hasImg ? 'col-span-2 sm:col-span-1 sm:col-start-2' : ''} px-3 pb-3 sm:px-5 sm:pb-5 sm:pt-0`}>
-                <a
-                  href={affiliateUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow sponsored"
-                  className="flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-dark active:bg-brand-deep text-white text-[15px] font-bold w-full sm:w-auto sm:inline-flex min-h-[48px] px-6 rounded-lg transition-colors shadow-sm"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="9" cy="21" r="1"></circle>
-                    <circle cx="20" cy="21" r="1"></circle>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                  </svg>
-                  {lang === 'ar' ? 'اشتري الآن من أمازون' : 'Buy on Amazon'}
-                </a>
-              </div>
+              <a
+                href={affiliateUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                className="mt-1 inline-flex items-center justify-center bg-brand-primary hover:bg-brand-dark active:bg-brand-deep text-white text-[15px] font-bold w-full sm:w-auto sm:min-w-[240px] min-h-[48px] px-8 rounded-lg transition-colors shadow-sm"
+              >
+                {lang === 'ar' ? 'تحقق من السعر' : 'Check Price'}
+              </a>
             )}
           </div>
         </div>
       )
-
     },
 
     // ── Product Comparison Table (VacuumWars-style Leaderboard) ───────────────
