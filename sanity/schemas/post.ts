@@ -60,9 +60,25 @@ export const postSchema = defineType({
       title: 'Slug (URL)',
       type: 'slug',
       group: 'content',
-      options: { source: 'title', maxLength: 96 },
+      options: {
+        source: 'title',
+        maxLength: 96,
+        // URLs are /ar/<slug> and /en/<slug>, so the Arabic and English versions of
+        // an article may share a slug. A slug only has to be unique within one language.
+        isUnique: async (slug, context) => {
+          const { document, getClient } = context
+          if (!document) return true
+          const id = document._id.replace(/^drafts\./, '')
+          const client = getClient({ apiVersion: '2025-02-19' })
+          const taken = await client.fetch<boolean>(
+            `defined(*[_type == "post" && slug.current == $slug && language == $lang && !(_id in [$draft, $published])][0]._id)`,
+            { slug, lang: document.language ?? null, draft: `drafts.${id}`, published: id },
+          )
+          return !taken
+        },
+      },
       description:
-        'Arabic slug: افضل-دليل-شراء-2026 | English slug: best-buying-guide-2026. Click Generate.',
+        'Arabic and English versions can use the same slug (the URL starts with /ar or /en). A slug must be unique within one language. Click Generate.',
       validation: (rule) =>
         rule.required().error('Slug (URL) is required — click "Generate" (Content tab).'),
     }),
