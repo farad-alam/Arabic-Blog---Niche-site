@@ -158,22 +158,7 @@ function ProductRow({
               onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-stone-950 font-bold text-xs px-3.5 py-2 rounded-xl transition-colors whitespace-nowrap min-h-[38px] shadow-sm"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
-              <span>{isAr ? 'شاهد في أمازون' : 'See at Amazon'}</span>
+              <span>{isAr ? 'تحقق من السعر' : 'Check Price'}</span>
             </a>
           )}
           {hasDetails && (
@@ -261,22 +246,7 @@ function ProductRow({
               onClick={(e) => e.stopPropagation()}
               className="flex-1 inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-stone-950 font-bold text-xs px-3 py-2.5 rounded-xl transition-colors min-h-[40px] shadow-sm"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
-              <span>{isAr ? 'شاهد في أمازون' : 'See at Amazon'}</span>
+              <span>{isAr ? 'تحقق من السعر' : 'Check Price'}</span>
             </a>
           )}
           {hasDetails && (
@@ -360,7 +330,7 @@ function ProductRow({
                 rel="noopener noreferrer nofollow sponsored"
                 className="text-xs font-bold text-brand-primary hover:underline inline-flex items-center gap-1"
               >
-                <span>{isAr ? `عرض ${product.name} على أمازون` : `View ${product.name} on Amazon`}</span>
+                <span>{isAr ? `تحقق من سعر ${product.name}` : `Check price: ${product.name}`}</span>
                 <span>{isAr ? '←' : '→'}</span>
               </a>
             </div>
