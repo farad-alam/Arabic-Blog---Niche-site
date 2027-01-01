@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "cf:config": "tsx scripts/generate-wrangler.ts",
     "cf:build": "node scripts/check-env.mjs && node scripts/clear-fetch-cache.mjs && npm run cf:config && opennextjs-cloudflare build",
-    "cf:ship": "tsx scripts/generate-wrangler.ts && opennextjs-cloudflare deploy --keep-vars",
+    "cf:ship": "tsx scripts/generate-wrangler.ts && opennextjs-cloudflare deploy --keep-vars && npm run cf:clean",
+    "cf:clean": "tsx scripts/clean-old-cache.ts",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "sync-fonts": "tsx scripts/sync-fonts.ts",
     "bulk-import": "tsx scripts/bulk-import.ts"
