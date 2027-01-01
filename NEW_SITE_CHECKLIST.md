@@ -75,6 +75,9 @@ show that content: editing one article does not re-render the other articles. Bo
 gatekeeper before Next.js starts. Images are resized by Sanity's or Cloudinary's CDN, never by
 the Worker.
 
+Each deploy stores a fresh set of pages. `scripts/clean-old-cache.ts` then deletes the sets in R2
+older than the previous deploy (look for "Old page cache" in the deploy log).
+
 ## Local testing without Sanity
 
 ```bash
